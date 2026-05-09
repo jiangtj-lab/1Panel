@@ -9,6 +9,7 @@ import (
 	"github.com/1Panel-dev/1Panel/agent/constant"
 	"github.com/1Panel-dev/1Panel/agent/global"
 	"github.com/1Panel-dev/1Panel/agent/utils/cmd"
+	"github.com/1Panel-dev/1Panel/agent/utils/controller"
 	"github.com/1Panel-dev/1Panel/agent/utils/firewall/client"
 )
 
@@ -40,7 +41,13 @@ func NewFirewallClient() (FirewallClient, error) {
 		return nil, errors.New("It is detected that the system has both firewalld and ufw services. To avoid conflicts, please uninstall and try again!")
 	}
 	if firewalld {
-		return client.NewFirewalld()
+		isActive, err := controller.CheckActive("firewalld")
+		if err != nil {
+			global.LOG.Debugf("failed to check firewalld active status: %v", err)
+		}
+		if isActive {
+			return client.NewFirewalld()
+		}
 	}
 	if ufw {
 		return client.NewUfw()
