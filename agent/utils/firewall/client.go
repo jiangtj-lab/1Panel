@@ -41,7 +41,10 @@ func NewFirewallClient() (FirewallClient, error) {
 		return nil, errors.New("It is detected that the system has both firewalld and ufw services. To avoid conflicts, please uninstall and try again!")
 	}
 	if firewalld {
-		isActive, _ := controller.CheckActive("firewalld")
+		isActive, err := controller.CheckActive("firewalld")
+		if err != nil {
+			global.LOG.Debugf("failed to check firewalld active status: %v", err)
+		}
 		if isActive {
 			return client.NewFirewalld()
 		}
